@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rhythm Tap Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      background: #020617;
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 900px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border: 1px solid rgba(148,163,184,0.4);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(59,130,246,0.15);
+      color: #bfdbfe;
+      border: 1px solid rgba(59,130,246,0.35);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .subheader {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.2fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(37,99,235,0.3), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(14,116,144,0.25), transparent 55%),
+                  #020617;
+      border-radius: 16px;
+      padding: 16px 18px 18px;
+      border: 1px solid rgba(148,163,184,0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(56,189,248,0.18), transparent 40%, transparent 60%, rgba(59,130,246,0.18));
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .rhythm-display {
+      background: rgba(15,23,42,0.9);
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1px solid rgba(148,163,184,0.4);
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .staff-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #6b7280;
+    }
+
+    .staff {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 6px 4px;
+      border-radius: 10px;
+      background: radial-gradient(circle at top, rgba(148,163,184,0.25), transparent 55%);
+    }
+
+    .staff-lines {
+      position: relative;
+      width: 100%;
+      height: 60px;
+      padding: 8px 12px;
+    }
+
+    .staff-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(148,163,184,0.4);
+    }
+
+    .staff-line:nth-child(1) { top: 8px; }
+    .staff-line:nth-child(2) { top: 18px; }
+    .staff-line:nth-child(3) { top: 28px; }
+    .staff-line:nth-child(4) { top: 38px; }
+    .staff-line:nth-child(5) { top: 48px; }
+
+    .note-track {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .note {
+      font-size: 1.5rem;
+      text-shadow: 0 0 10px rgba(248,250,252,0.6);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .field label {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    select, input[type="number"] {
+      background: rgba(15,23,42,0.9);
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      color: #e5e7eb;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      outline: none;
+      min-width: 120px;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.18s ease, border-color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: radial-gradient(circle at top left, #38bdf8, #2563eb);
+      color: #f9fafb;
+      box-shadow: 0 10px 25px rgba(37,99,235,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(37,99,235,0.5);
+    }
+
+    .btn-ghost {
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+      border-color: rgba(148,163,184,0.7);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(30,64,175,0.6);
+      border-color: rgba(129,140,248,0.9);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .keyboard-hint {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(148,163,184,0.8);
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.7rem;
+      background: rgba(15,23,42,0.9);
+      margin: 0 2px;
+    }
+
+    .metronome-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .metronome-visual {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 2px solid rgba(148,163,184,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9ca3af;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metronome-visual::after {
+      content: "";
+      position: absolute;
+      width: 70%;
+      height: 70%;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(248,250,252,0.7), transparent 65%);
+      opacity: 0;
+      transform: scale(0.2);
+      transition: opacity 0.08s ease, transform 0.08s ease;
+    }
+
+    .metronome-visual.active::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .tap-area {
+      margin-top: 4px;
+      padding: 12px 10px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(15,23,42,0.95), rgba(30,64,175,0.6));
+      border: 1px solid rgba(129,140,248,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tap-labels {
+      font-size: 0.8rem;
+    }
+
+    .tap-instruction {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .tap-status {
+      font-size: 0.75rem;
+      color: #d1d5db;
+    }
+
+    .tap-button {
+      flex-shrink: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(248,250,252,0.8);
+      background: radial-gradient(circle at top left, #f97316, #ea580c);
+      color: #f9fafb;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 10px 24px;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(248,113,113,0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.06s ease;
+    }
+
+    .tap-button span {
+      font-size: 0.9rem;
+    }
+
+    .tap-button.pulse {
+      animation: pulse 0.85s infinite;
+    }
+
+    .tap-button:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 8px 18px rgba(248,113,113,0.35);
+      filter: brightness(1.02);
+    }
+
+    @keyframes pulse {
+      0% { transform: translateY(0) scale(1); box-shadow: 0 10px 22px rgba(248,113,113,0.35); }
+      50% { transform: translateY(-1px) scale(1.03); box-shadow: 0 15px 30px rgba(248,113,113,0.5); }
+      100% { transform: translateY(0) scale(1); box-shadow: 0 10px 22px rgba(248,113,113,0.35); }
+    }
+
+    .sidebar-section {
+      margin-bottom: 14px;
+    }
+
+    .sidebar-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .sidebar-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .metric-pill {
+      background: rgba(15,23,42,0.9);
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,0.7);
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .metric-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #e5e7eb;
+    }
+
+    .metric-sub {
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    .feedback-box {
+      background: rgba(15,23,42,0.95);
+      border-radius: 14px;
+      border: 1px solid rgba(148,163,184,0.7);
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      line-height: 1.4;
+    }
+
+    .feedback-highlight {
+      color: #a5b4fc;
+      font-weight: 600;
+    }
+
+    .hint-list {
+      list-style: none;
+      padding-left: 0;
+      margin: 6px 0 0;
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .hint-list li {
+      margin-bottom: 2px;
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .hint-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: #6b7280;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .difficulty-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    .tag {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      padding: 3px 7px;
+      background: rgba(15,23,42,0.9);
+    }
+
+    .footer {
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <div>
+        <div class="title">Rhythm Tap Trainer</div>
+        <div class="subheader">Students read the rhythm, feel the pulse, and tap in real time. Perfect for quick drills or stations.</div>
+      </div>
+      <div class="badge">Level One · Timing & Pulse</div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: Main trainer -->
+      <div class="card">
+        <div class="card-content">
+          <div class="section-title">Rhythm & Metronome</div>
+
+          <div class="rhythm-display">
+            <div class="staff-label">Current Pattern · 4/4</div>
+            <div class="staff">
+              <div class="staff-lines">
+                <div class="staff-line"></div>
+                <div class="staff-line"></div>
+                <div class="staff-line"></div>
+                <div class="staff-line"></div>
+                <div class="staff-line"></div>
+                <div class="note-track" id="noteTrack"></div>
+              </div>
+            </div>
+            <div class="meta-row">
+              <div id="difficultyLabel">Difficulty: Quarter Notes</div>
+              <div id="patternLabel">Pattern: —</div>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="field">
+              <label for="difficultySelect">Rhythm Set</label>
+              <select id="difficultySelect">
+                <option value="easy">Quarter Notes</option>
+                <option value="medium">Eighth Notes</option>
+                <option value="hard">Mixed</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="tempoInput">Tempo (BPM)</label>
+              <input type="number" id="tempoInput" value="80" min="40" max="160" />
+            </div>
+
+            <button class="btn btn-ghost" id="newPatternBtn">
+              New Pattern
+            </button>
+
+            <button class="btn btn-primary" id="startBtn">
+              Start Round
+            </button>
+          </div>
+
+          <div class="metronome-row">
+            <div>
+              <div class="keyboard-hint">
+                Tap your rhythm with the <span class="kbd">Space</span> key or the TAP button.
+              </div>
+              <div class="keyboard-hint">
+                Press <span class="kbd">R</span> to replay this round after it ends.
+              </div>
+            </div>
+            <div class="metronome-visual" id="metronome">
+              Beat
+            </div>
+          </div>
+
+          <div class="tap-area">
+            <div class="tap-labels">
+              <div class="tap-instruction">Tap in time with the pattern.</div>
+              <div class="tap-status" id="tapStatus">
+                When you press <span class="kbd">Start Round</span>, you'll hear/see a 4-beat count-in. Then play the one-bar pattern.
+              </div>
+            </div>
+            <button class="tap-button" id="tapBtn">
+              <span>Tap</span> <span>●</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Feedback & tips -->
+      <div class="card">
+        <div class="card-content">
+          <div class="sidebar-section">
+            <div class="sidebar-title">Performance Snapshot</div>
+            <div class="metrics">
+              <div class="metric-pill">
+                <div class="metric-label">Average Accuracy</div>
+                <div class="metric-value" id="accuracyValue">—</div>
+                <div class="metric-sub">Target: ≤ 80 ms</div>
+              </div>
+              <div class="metric-pill">
+                <div class="metric-label">In-Time Taps</div>
+                <div class="metric-value" id="inTimeValue">—</div>
+                <div class="metric-sub">Within ±120 ms window</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-title">Coach Feedback</div>
+            <div class="feedback-box" id="feedbackBox">
+              Finish a round to see timing feedback and friendly coaching here.
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-title">Teacher Notes</div>
+            <ul class="hint-list">
+              <li>
+                <span class="hint-dot"></span>
+                <span>Use <span class="feedback-highlight">Quarter Notes</span> for younger students or first-time drills.</span>
+              </li>
+              <li>
+                <span class="hint-dot"></span>
+                <span>Ask students to count out loud: “1 + 2 + 3 + 4 +” before they tap.</span>
+              </li>
+              <li>
+                <span class="hint-dot"></span>
+                <span>Have them repeat a pattern 3× and try to reduce their average ms error each time.</span>
+              </li>
+            </ul>
+            <div style="margin-top:8px;" class="difficulty-tags">
+              <span class="tag">Spacebar Friendly</span>
+              <span class="tag">Quick Station</span>
+              <span class="tag">Rhythm Reading</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>Tip: You can project this for whole-class use or run it as an individual ear–eye–hand station.</div>
+      <div>v1 · Prototype for Jennifer's Music Class</div>
+    </div>
+  </div>
+
+  <script>
+    // --- Simple Web Audio metronome ---
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function clickSound() {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.value = 1000;
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.4, audioCtx.currentTime + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.1);
+    }
+
+    // Elements
+    const difficultySelect = document.getElementById("difficultySelect");
+    const tempoInput = document.getElementById("tempoInput");
+    const newPatternBtn = document.getElementById("newPatternBtn");
+    const startBtn = document.getElementById("startBtn");
+    const tapBtn = document.getElementById("tapBtn");
+    const tapStatus = document.getElementById("tapStatus");
+    const metronomeDot = document.getElementById("metronome");
+    const noteTrack = document.getElementById("noteTrack");
+
+    const difficultyLabel = document.getElementById("difficultyLabel");
+    const patternLabel = document.getElementById("patternLabel");
+
+    const accuracyValue = document.getElementById("accuracyValue");
+    const inTimeValue = document.getElementById("inTimeValue");
+    const feedbackBox = document.getElementById("feedbackBox");
+
+    // Game state
+    let pattern = [];          // [{symbol, durationBeats, startBeat}]
+    let expectedTimes = [];    // in ms, relative to bar start
+    let tapTimes = [];         // timestamps in ms relative to bar
+    let isRunning = false;
+    let barStartTime = null;
+    let metronomeInterval = null;
+    let currentBeat = 0;
+    let currentPhase = "idle"; // "idle", "countin", "play"
+
+    const NOTE_SYMBOLS = {
+      quarter: "♩",
+      eighthPair: "♫", // represents two eighths in one beat visually
+      rest: "𝄽",
+      eighth: "♪"
+    };
+
+    function generatePattern() {
+      const diff = difficultySelect.value;
+      pattern = [];
+      expectedTimes = [];
+
+      if (diff === "easy") {
+        // 4 quarter notes, optionally rests
+        let beats = 0;
+        while (beats < 4) {
+          const isRest = Math.random() < 0.25;
+          pattern.push({
+            symbol: isRest ? NOTE_SYMBOLS.rest : NOTE_SYMBOLS.quarter,
+            durationBeats: 1,
+            startBeat: beats
+          });
+          if (!isRest) {
+            expectedTimes.push(beats);
+          }
+          beats += 1;
+        }
+        difficultyLabel.textContent = "Difficulty: Quarter Notes";
+      } else if (diff === "medium") {
+        // Quarter notes or pairs of eighths each beat
+        let beats = 0;
+        while (beats < 4) {
+          const choice = Math.random();
+          if (choice < 0.6) {
+            // quarter
+            pattern.push({
+              symbol: NOTE_SYMBOLS.quarter,
+              durationBeats: 1,
+              startBeat: beats
+            });
+            expectedTimes.push(beats);
+            beats += 1;
+          } else {
+            // eighth pair
+            pattern.push({
+              symbol: NOTE_SYMBOLS.eighthPair,
+              durationBeats: 1,
+              startBeat: beats
+            });
+            expectedTimes.push(beats);
+            expectedTimes.push(beats + 0.5);
+            beats += 1;
+          }
+        }
+        difficultyLabel.textContent = "Difficulty: Eighth Notes";
+      } else {
+        // Mixed rhythms
+        let beats = 0;
+        while (beats < 4) {
+          const remaining = 4 - beats;
+          const choice = Math.random();
+          if (remaining >= 1 && choice < 0.35) {
+            // quarter note
+            pattern.push({
+              symbol: NOTE_SYMBOLS.quarter,
+              durationBeats: 1,
+              startBeat: beats
+            });
+            expectedTimes.push(beats);
+            beats += 1;
+          } else if (remaining >= 1 && choice < 0.7) {
+            // eighth pair
+            pattern.push({
+              symbol: NOTE_SYMBOLS.eighthPair,
+              durationBeats: 1,
+              startBeat: beats
+            });
+            expectedTimes.push(beats);
+            expectedTimes.push(beats + 0.5);
+            beats += 1;
+          } else if (remaining >= 0.5 && choice < 0.85) {
+            // single eighth
+            pattern.push({
+              symbol: NOTE_SYMBOLS.eighth,
+              durationBeats: 0.5,
+              startBeat: beats
+            });
+            expectedTimes.push(beats);
+            beats += 0.5;
+          } else {
+            // rest (0.5 or 1 beat)
+            const restDur = remaining >= 1 ? (Math.random() < 0.6 ? 1 : 0.5) : 0.5;
+            pattern.push({
+              symbol: NOTE_SYMBOLS.rest,
+              durationBeats: restDur,
+              startBeat: beats
+            });
+            beats += restDur;
+          }
+        }
+        difficultyLabel.textContent = "Difficulty: Mixed";
+      }
+
+      // Visual
+      renderPattern();
+      patternLabel.textContent = "Pattern: " + pattern.map(n => n.symbol).join(" ");
+      resetFeedback();
+    }
+
+    function renderPattern() {
+      noteTrack.innerHTML = "";
+      if (!pattern.length) return;
+
+      pattern.forEach(note => {
+        const span = document.createElement("span");
+        span.className = "note";
+        span.textContent = note.symbol;
+        const centerBeat = note.startBeat + note.durationBeats / 2;
+        const percent = (centerBeat / 4) * 100;
+        span.style.left = percent + "%";
+        span.style.position = "relative";
+        span.style.transform = "translateX(-50%)";
+        noteTrack.appendChild(span);
+      });
+    }
+
+    function resetFeedback() {
+      tapStatus.textContent =
+        "When you press Start Round, you'll hear/see a 4-beat count-in. Then tap this rhythm exactly once.";
+      accuracyValue.textContent = "—";
+      inTimeValue.textContent = "—";
+      feedbackBox.textContent =
+        "Finish a round to see timing feedback and friendly coaching here.";
+    }
+
+    function startRound() {
+      initAudio();
+      if (!pattern.length) generatePattern();
+
+      const bpm = Math.max(40, Math.min(160, parseInt(tempoInput.value) || 80));
+      tempoInput.value = bpm;
+      const beatMs = 60000 / bpm;
+
+      tapTimes = [];
+      isRunning = true;
+      currentPhase = "countin";
+      currentBeat = 0;
+      tapBtn.classList.add("pulse");
+      tapStatus.textContent = "Count-in: wait for 4 clicks, then tap the rhythm one time.";
+
+      if (metronomeInterval) clearInterval(metronomeInterval);
+
+      const startTime = performance.now();
+      barStartTime = null;
+
+      metronomeInterval = setInterval(() => {
+        const now = performance.now();
+        const elapsed = now - startTime;
+        const beatIndex = Math.floor(elapsed / beatMs);
+
+        if (beatIndex > currentBeat) {
+          currentBeat = beatIndex;
+          metronomeFlash();
+          clickSound();
+
+          if (currentPhase === "countin" && currentBeat >= 4) {
+            currentPhase = "play";
+            barStartTime = performance.now();
+            tapStatus.textContent = "Play! Tap the rhythm for exactly one bar, then wait.";
+          } else if (currentPhase === "play" && barStartTime) {
+            const barElapsed = now - barStartTime;
+            if (barElapsed >= beatMs * 4) {
+              endRound(beatMs);
+            }
+          }
+        }
+      }, 5);
+    }
+
+    function endRound(beatMs) {
+      isRunning = false;
+      currentPhase = "idle";
+      tapBtn.classList.remove("pulse");
+      if (metronomeInterval) {
+        clearInterval(metronomeInterval);
+        metronomeInterval = null;
+      }
+      metronomeDot.classList.remove("active");
+
+      if (!tapTimes.length) {
+        tapStatus.textContent =
+          "No taps recorded. Try again—wait for the count-in, then tap the rhythm once.";
+        accuracyValue.textContent = "—";
+        inTimeValue.textContent = "0 / " + expectedTimes.length;
+        feedbackBox.textContent =
+          "Have students clap or speak the rhythm once before tapping. That often improves focus and accuracy.";
+        return;
+      }
+
+      const expectedMs = expectedTimes.map(b => b * beatMs);
+      const errors = [];
+      let inTimeCount = 0;
+      const windowMs = 120;
+
+      expectedMs.forEach(exp => {
+        let bestDiff = Infinity;
+        tapTimes.forEach(t => {
+          const diff = Math.abs(t - exp);
+          if (diff < bestDiff) bestDiff = diff;
+        });
+        if (bestDiff !== Infinity) {
+          errors.push(bestDiff);
+          if (bestDiff <= windowMs) inTimeCount++;
+        }
+      });
+
+      if (!errors.length) {
+        tapStatus.textContent =
+          "We didn't detect taps close to the expected beats. Try clapping the pulse aloud first.";
+        accuracyValue.textContent = "—";
+        inTimeValue.textContent = "0 / " + expectedTimes.length;
+        feedbackBox.textContent =
+          "Coach tip: Slow the tempo down and have students count '1 + 2 + 3 + 4 +' quietly while tapping quarters on each number.";
+        return;
+      }
+
+      const avgError = errors.reduce((a, b) => a + b, 0) / errors.length;
+      const roundedError = Math.round(avgError);
+
+      accuracyValue.textContent = roundedError + " ms";
+      inTimeValue.textContent = inTimeCount + " / " + expectedTimes.length;
+
+      let feedback = "";
+      if (roundedError <= 70) {
+        feedback =
+          "Excellent pulse! You're locking in like a metronome. Try nudging the tempo up or switching to eighth-note patterns to level up.";
+      } else if (roundedError <= 130) {
+        feedback =
+          "Solid groove. You're close to the beat, with room to tighten it up. Focus on steady breathing and consistent hand motion as you tap.";
+      } else {
+        feedback =
+          "Your taps are landing a bit loose around the beat. Slow the tempo and speak the rhythm first—then let your hand follow your voice.";
+      }
+
+      feedbackBox.innerHTML =
+        "<span class='feedback-highlight'>Coach Feedback:</span> " + feedback +
+        "<br><br><span style='font-size:0.75rem;color:#9ca3af;'>Teacher note: Have students repeat this same pattern 2–3 times and watch their ms error shrink as their internal pulse stabilizes.</span>";
+
+      tapStatus.textContent =
+        "Round complete. Press Start Round for a new attempt, or New Pattern to change the rhythm.";
+    }
+
+    function metronomeFlash() {
+      metronomeDot.classList.add("active");
+      setTimeout(() => {
+        metronomeDot.classList.remove("active");
+      }, 90);
+    }
+
+    function handleTap() {
+      if (!isRunning || currentPhase !== "play" || !barStartTime) return;
+      const now = performance.now();
+      const t = now - barStartTime;
+      tapTimes.push(t);
+    }
+
+    // Event listeners
+    newPatternBtn.addEventListener("click", generatePattern);
+    startBtn.addEventListener("click", startRound);
+    tapBtn.addEventListener("click", handleTap);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        handleTap();
+        tapBtn.classList.add("pressed");
+        setTimeout(() => tapBtn.classList.remove("pressed"), 60);
+      } else if (e.key === "r" || e.key === "R") {
+        if (!isRunning && pattern.length) {
+          startRound();
+        }
+      }
+    });
+
+    // Initial pattern
+    generatePattern();
+  </script>
+</body>
+</html>
